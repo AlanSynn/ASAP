@@ -466,6 +466,9 @@ PYBIND11_NOINLINE std::string error_string() {
             trace = trace->tb_next;
 
         PyFrameObject *frame = trace->tb_frame;
+#if PY_VERSION_HEX >= 0x030B0000
+        Py_XINCREF(frame);
+#endif
         errorString += "\n\nAt:\n";
         while (frame) {
 #if PY_VERSION_HEX >= 0x03090000
@@ -479,7 +482,13 @@ PYBIND11_NOINLINE std::string error_string() {
                 "  " + handle(f_code->co_filename).cast<std::string>() +
                 "(" + std::to_string(lineno) + "): " +
                 handle(f_code->co_name).cast<std::string>() + "\n";
+#if PY_VERSION_HEX >= 0x030B0000
+            PyFrameObject *next_frame = PyFrame_GetBack(frame);
+            Py_DECREF(frame);
+            frame = next_frame;
+#else
             frame = frame->f_back;
+#endif
             Py_DECREF(f_code);
         }
     }

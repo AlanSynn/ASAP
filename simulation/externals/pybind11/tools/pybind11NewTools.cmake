@@ -110,15 +110,15 @@ if(NOT DEFINED PYTHON_MODULE_EXTENSION)
   execute_process(
     COMMAND
       "${${_Python}_EXECUTABLE}" "-c"
-      "from distutils import sysconfig as s;print(s.get_config_var('EXT_SUFFIX') or s.get_config_var('SO'))"
+      "import sysconfig as s;print(s.get_config_var('EXT_SUFFIX') or s.get_config_var('SO') or '')"
     OUTPUT_VARIABLE _PYTHON_MODULE_EXTENSION
     ERROR_VARIABLE _PYTHON_MODULE_EXTENSION_ERR
     OUTPUT_STRIP_TRAILING_WHITESPACE)
 
   if(_PYTHON_MODULE_EXTENSION STREQUAL "")
     message(
-      FATAL_ERROR "pybind11 could not query the module file extension, likely the 'distutils'"
-                  "package is not installed. Full error message:\n${_PYTHON_MODULE_EXTENSION_ERR}")
+      FATAL_ERROR "pybind11 could not query the module file extension from Python's sysconfig."
+                  " Full error message:\n${_PYTHON_MODULE_EXTENSION_ERR}")
   endif()
 
   # This needs to be available for the pybind11_extension function

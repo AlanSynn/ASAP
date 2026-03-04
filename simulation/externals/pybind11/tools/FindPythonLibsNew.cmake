@@ -112,15 +112,15 @@ endif()
 # VERSION. VERSION will typically be like "2.7" on unix, and "27" on windows.
 execute_process(
   COMMAND
-    "${PYTHON_EXECUTABLE}" "-c" "from distutils import sysconfig as s;import sys;import struct;
+    "${PYTHON_EXECUTABLE}" "-c" "import sys;import struct;import sysconfig as s;
 print('.'.join(str(v) for v in sys.version_info));
 print(sys.prefix);
-print(s.get_python_inc(plat_specific=True));
-print(s.get_python_lib(plat_specific=True));
-print(s.get_config_var('EXT_SUFFIX') or s.get_config_var('SO'));
+print(s.get_path('platinclude') or s.get_path('include') or '');
+print(s.get_path('platlib') or s.get_path('purelib') or '');
+print(s.get_config_var('EXT_SUFFIX') or s.get_config_var('SO') or '');
 print(hasattr(sys, 'gettotalrefcount')+0);
 print(struct.calcsize('@P'));
-print(s.get_config_var('LDVERSION') or s.get_config_var('VERSION'));
+print(s.get_config_var('LDVERSION') or s.get_config_var('VERSION') or '');
 print(s.get_config_var('LIBDIR') or '');
 print(s.get_config_var('MULTIARCH') or '');
 "

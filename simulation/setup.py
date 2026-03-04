@@ -6,7 +6,16 @@ import subprocess
 
 from setuptools import setup, Extension
 from setuptools.command.build_ext import build_ext
-from distutils.version import LooseVersion
+
+
+def _parse_version_tuple(version_text):
+    parts = []
+    for token in re.split(r'[.\-+]', version_text):
+        if token.isdigit():
+            parts.append(int(token))
+        elif parts:
+            break
+    return tuple(parts)
 
 
 class CMakeExtension(Extension):
@@ -24,8 +33,9 @@ class CMakeBuild(build_ext):
                                ", ".join(e.name for e in self.extensions))
 
         if platform.system() == "Windows":
-            cmake_version = LooseVersion(re.search(r'version\s*([\d.]+)', out.decode()).group(1))
-            if cmake_version < '3.1.0':
+            match = re.search(r'version\s*([\d.]+)', out.decode())
+            cmake_version = _parse_version_tuple(match.group(1)) if match else ()
+            if cmake_version < (3, 1, 0):
                 raise RuntimeError("CMake >= 3.1.0 is required on Windows")
 
         for ext in self.extensions:
@@ -34,7 +44,9 @@ class CMakeBuild(build_ext):
     def build_extension(self, ext):
         extdir = os.path.abspath(os.path.dirname(self.get_ext_fullpath(ext.name)))
         cmake_args = ['-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=' + extdir,
-                      '-DPYTHON_EXECUTABLE=' + sys.executable]
+                      '-DPYTHON_EXECUTABLE=' + sys.executable,
+                      '-DPython_EXECUTABLE=' + sys.executable,
+                      '-DPYBIND11_FINDPYTHON=ON']
 
         cfg = 'Debug' if self.debug else 'Release'
         cfg = 'Release'
